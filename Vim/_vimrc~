@@ -1,0 +1,187 @@
+" Vim with all enhancements
+source $VIMRUNTIME/vimrc_example.vim
+
+" Use the internal diff if available.
+" Otherwise use the special 'diffexpr' for Windows.
+if &diffopt !~# 'internal'
+  set diffexpr=MyDiff()
+endif
+function MyDiff()
+  let opt = '-a --binary '
+  if &diffopt =~ 'icase' | let opt = opt . '-i ' | endif
+  if &diffopt =~ 'iwhite' | let opt = opt . '-b ' | endif
+  let arg1 = v:fname_in
+  if arg1 =~ ' ' | let arg1 = '"' . arg1 . '"' | endif
+  let arg1 = substitute(arg1, '!', '\!', 'g')
+  let arg2 = v:fname_new
+  if arg2 =~ ' ' | let arg2 = '"' . arg2 . '"' | endif
+  let arg2 = substitute(arg2, '!', '\!', 'g')
+  let arg3 = v:fname_out
+  if arg3 =~ ' ' | let arg3 = '"' . arg3 . '"' | endif
+  let arg3 = substitute(arg3, '!', '\!', 'g')
+  if $VIMRUNTIME =~ ' '
+    if &sh =~ '\<cmd'
+      if empty(&shellxquote)
+        let l:shxq_sav = ''
+        set shellxquote&
+      endif
+      let cmd = '"' . $VIMRUNTIME . '\diff"'
+    else
+      let cmd = substitute($VIMRUNTIME, ' ', '" ', '') . '\diff"'
+    endif
+  else
+    let cmd = $VIMRUNTIME . '\diff'
+  endif
+  let cmd = substitute(cmd, '!', '\!', 'g')
+  silent execute '!' . cmd . ' ' . opt . arg1 . ' ' . arg2 . ' > ' . arg3
+  if exists('l:shxq_sav')
+    let &shellxquote=l:shxq_sav
+  endif
+endfunction
+" ===================== 基础配置（剔除 Neovim 特有语法）=====================
+set nocompatible              " 关闭 Vi 兼容模式
+filetype plugin indent on     " 启用文件类型检测、插件和自动缩进
+syntax enable                 " 启用语法高亮
+set encoding=utf-8            " 编码设置（解决中文乱码）
+set fileencoding=utf-8
+set termencoding=utf-8
+set fileencodings=utf-8,gbk,gb2312,gb18030
+
+" 界面设置
+set number                    " 显示行号
+set relativenumber            " 显示相对行号
+set cursorline                " 高亮当前行
+set scrolloff=5               " 滚动时保留 5 行边距
+set laststatus=2              " 始终显示状态栏
+set showmode                  " 显示当前模式（插入/普通）
+set cmdheight=1               " 命令行高度
+set mouse=a                   " 启用鼠标支持（GVim 原生支持）
+set clipboard=unnamedplus     " 系统剪贴板同步（GVim 无需额外配置）
+
+" 编辑设置
+set tabstop=4                 " Tab 键对应 4 个空格
+set shiftwidth=4              " 自动缩进 4 个空格
+set expandtab                 " Tab 键转换为空格
+set autoindent                " 自动缩进
+set smartindent               " 智能缩进
+set nowrap                    " 不自动换行
+set incsearch                 " 实时搜索
+set hlsearch                  " 搜索结果高亮
+set ignorecase                " 搜索忽略大小写
+set smartcase                 " 大写字母时区分大小写
+set undofile                  " 启用持久化撤销（关闭文件后仍可撤销）
+set undodir=$HOME/.vim/undo// " 撤销文件存储目录
+set backupdir=$HOME/.vim/backup// " 备份文件目录
+set directory=$HOME/.vim/swap// " 交换文件目录
+silent! call mkdir($HOME/.vim/undo, 'p')
+silent! call mkdir($HOME/.vim/backup, 'p')
+silent! call mkdir($HOME/.vim/swap, 'p')
+
+" ===================== 插件管理器（vim-plug）=====================
+" 自动安装 vim-plug（无需手动下载）
+if empty(glob('~/.vim/autoload/plug.vim'))
+  silent !curl -fLo ~/.vim/autoload/plug.vim --create-dirs https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim
+  autocmd VimEnter * PlugInstall --sync | source $MYVIMRC
+endif
+call plug#begin('~/.vim/plugged')  " 插件安装目录
+
+" ===================== 兼容插件列表（替换/剔除 Neovim 特有插件）=====================
+" 1. 核心工具类（全兼容）
+Plug 'preservim/nerdtree'               " 文件树（替换 nvim-tree，GVim 完美兼容）
+Plug 'tpope/vim-surround'               " 括号/引号操作
+Plug 'tpope/vim-repeat'                 " 增强重复操作（. 命令）
+Plug 'tpope/vim-commentary'             " 快速注释
+Plug 'tpope/vim-fugitive'               " Git 集成
+Plug 'junegunn/fzf.vim'                 " 模糊搜索（依赖 fzf 工具）
+Plug 'junegunn/fzf'                     " fzf 核心
+Plug 'ctrlpvim/ctrlp.vim'               " 文件搜索（备用，不依赖外部工具）
+Plug 'vim-airline/vim-airline'          " 状态栏美化
+Plug 'vim-airline/vim-airline-themes'   " 状态栏主题
+Plug 'ryanoasis/vim-devicons'           " 图标支持（需安装 Nerd Font）
+
+" 2. 语法/补全类（兼容 GVim）
+Plug 'neoclide/coc.nvim', {'branch': 'release'}  " 代码补全（替换 nvim-lspconfig，GVim 兼容）
+Plug 'nvim-treesitter/nvim-treesitter', {'do': ':TSInstallSync lua vim bash c cpp python'}  " 语法高亮（需 Vim 8.2+）
+Plug 'honza/vim-snippets'               " 代码片段
+Plug 'SirVer/ultisnips'                 " 代码片段引擎（替换 luasnip，GVim 兼容）
+
+" 3. 编辑增强类（全兼容）
+Plug 'easymotion/vim-easymotion'        " 快速跳转
+Plug 'mg979/vim-visual-multi'           " 多光标编辑
+Plug 'windwp/nvim-autopairs'            " 自动补全括号（兼容 GVim，需关闭 Neovim 特有配置）
+Plug 'terryma/vim-multiple-cursors'     " 多光标备选
+
+" 4. 主题类（全兼容）
+Plug 'morhetz/gruvbox'                  " 经典主题
+Plug 'joshdick/onedark.vim'             " 深色主题
+Plug 'dracula/vim', {'as': 'dracula'}   " Dracula 主题
+
+" 剔除的 Neovim 特有插件（替换为兼容版本）：
+" - nvim-tree.lua → 替换为 preservim/nerdtree
+" - luasnip → 替换为 ultisnips
+" - nvim-lspconfig → 替换为 coc.nvim
+" - rnvimr → 剔除（依赖 Neovim 终端）
+" - noice.nvim → 剔除（Neovim 专属弹窗）
+
+call plug#end()  " 插件列表结束
+
+" ===================== 插件配置（适配 GVim）=====================
+" 1. NERDTree 配置（文件树）
+map <C-n> :NERDTreeToggle<CR>            " Ctrl+n 打开/关闭文件树
+autocmd BufEnter * if winnr('$') == 1 && exists('b:NERDTree') && b:NERDTree.isTabTree() | q | endif  " 关闭最后一个窗口时退出
+
+" 2. coc.nvim 配置（代码补全）
+let g:coc_global_extensions = [
+  \ 'coc-python',    " Python 补全
+  \ 'coc-clangd',    " C/C++ 补全
+  \ 'coc-vimlsp',    " Vimscript 补全
+  \ 'coc-json',      " JSON 补全
+  \ 'coc-yaml',      " YAML 补全
+  \ 'coc-snippets',  " 代码片段支持
+  \ 'coc-prettier'   " 代码格式化
+  \]
+inoremap <silent><expr> <TAB> pumvisible() ? "\<C-n>" : "\<TAB>"  " Tab 补全
+inoremap <silent><expr> <S-TAB> pumvisible() ? "\<C-p>" : "\<S-TAB>"
+
+" 3. 状态栏（vim-airline）
+let g:airline_theme = 'onedark'          " 主题
+let g:airline_powerline_fonts = 1        " 启用 Powerline 字体（需 Nerd Font）
+
+" 4. 自动配对括号（nvim-autopairs）
+let g:autopairs_enabled = 1
+let g:autopairs_map_cr = 1
+
+" 5. 主题配置（默认使用 gruvbox）
+colorscheme gruvbox
+set background=dark                      " 深色背景
+
+" 6. 图标配置（vim-devicons）
+let g:webdevicons_enable = 1
+let g:webdevicons_enable_nerdtree = 1
+
+" ===================== 快捷键配置（适配 QWERTY 键盘，剔除 Colemak 布局）=====================
+" 快速保存/退出
+nnoremap <C-s> :w<CR>
+nnoremap <C-q> :q<CR>
+nnoremap <C-w> :wq<CR>
+
+" 分屏操作
+nnoremap <C-h> <C-w>h
+nnoremap <C-j> <C-w>j
+nnoremap <C-k> <C-w>k
+nnoremap <C-l> <C-w>l
+nnoremap <C-v> :vsplit<CR>              " 垂直分屏
+nnoremap <C-x> :split<CR>               " 水平分屏
+
+" 快速跳转（easymotion）
+map <Leader>w <Plug>(easymotion-bd-w)
+nmap <Leader>f <Plug>(easymotion-overwin-f)
+
+" ===================== 兼容修复（关闭 Neovim 特有功能）=====================
+" 禁用 Lua 特有配置（GVim 对 Lua 支持有限）
+silent! lua << EOF
+-- 空 Lua 块，避免原配置中 Lua 代码报错
+EOF
+
+" 关闭 Neovim 终端相关配置
+let g:loaded_terminal_plugin = 1

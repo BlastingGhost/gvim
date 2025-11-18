@@ -1,0 +1,75 @@
+set nocompatible 
+filetype plugin indent on 
+syntax enable 
+ 
+:: 手动加载本地插件 
+set rtp+=C:\Users\Administrator\.vim\plugged\nerdtree 
+set rtp+=C:\Users\Administrator\.vim\plugged\vim-surround 
+set rtp+=C:\Users\Administrator\.vim\plugged\vim-repeat 
+set rtp+=C:\Users\Administrator\.vim\plugged\vim-commentary 
+set rtp+=C:\Users\Administrator\.vim\plugged\vim-fugitive 
+set rtp+=C:\Users\Administrator\.vim\plugged\fzf.vim 
+set rtp+=C:\Users\Administrator\.vim\plugged\fzf 
+set rtp+=C:\Users\Administrator\.vim\plugged\ctrlp.vim 
+set rtp+=C:\Users\Administrator\.vim\plugged\vim-airline 
+set rtp+=C:\Users\Administrator\.vim\plugged\vim-airline-themes 
+set rtp+=C:\Users\Administrator\.vim\plugged\vim-devicons 
+set rtp+=C:\Users\Administrator\.vim\plugged\coc.nvim 
+set rtp+=C:\Users\Administrator\.vim\plugged\vim-snippets 
+set rtp+=C:\Users\Administrator\.vim\plugged\ultisnips 
+set rtp+=C:\Users\Administrator\.vim\plugged\vim-polyglot 
+set rtp+=C:\Users\Administrator\.vim\plugged\vim-easymotion 
+set rtp+=C:\Users\Administrator\.vim\plugged\vim-visual-multi 
+set rtp+=C:\Users\Administrator\.vim\plugged\nvim-autopairs 
+set rtp+=C:\Users\Administrator\.vim\plugged\gruvbox 
+set rtp+=C:\Users\Administrator\.vim\plugged\onedark.vim 
+ 
+:: 基础配置 
+set encoding=utf-8 
+set fileencoding=utf-8 
+set termencoding=utf-8 
+set fileencodings=utf-8,gbk,gb2312,gb18030 
+set number 
+set relativenumber 
+set cursorline 
+set scrolloff=5 
+set laststatus=2 
+set showmode 
+set cmdheight=2 
+set mouse=a 
+set clipboard=unnamedplus 
+set tabstop=4 
+set shiftwidth=4 
+set expandtab 
+set autoindent 
+set smartindent 
+set nowrap 
+set incsearch 
+set hlsearch 
+set ignorecase 
+set smartcase 
+set undofile 
+set undodir=$HOME/.vim/undo// 
+set backupdir=$HOME/.vim/backup// 
+set directory=$HOME/.vim/swap// 
+silent! call mkdir($HOME/.vim/undo, 'p') 
+silent! call mkdir($HOME/.vim/backup, 'p') 
+silent! call mkdir($HOME/.vim/swap, 'p') 
+set nobackup 
+set nowritebackup 
+ 
+:: 插件快捷键与配置 
+map <C-n> :NERDTreeToggle<CR> 
+nnoremap <C-s> :w<CR> 
+nnoremap <C-q> :q<CR> 
+nnoremap <C-w> :wq<CR> 
+map <Leader>w <Plug(easymotion-bd-w)> 
+nmap <Leader>f <Plug(easymotion-overwin-f)> 
+let g:NERDTreeShowHidden = 1 
+let g:NERDTreeDevIconsEnable = 1 
+let g:airline_theme = 'onedark' 
+let g:airline_powerline_fonts = 1 
+let g:coc_global_extensions = ['coc-python', 'coc-clangd', 'coc-vimlsp', 'coc-json', 'coc-yaml', 'coc-snippets', 'coc-prettier'] 
+let g:autopairs_enabled = 1 
+colorscheme onedark 
+set background=dark 

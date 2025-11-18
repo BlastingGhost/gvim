@@ -1,0 +1,134 @@
+" Windows GVim 完整配置（一键脚本配套，无报错）
+set shell=cmd.exe
+set shellcmdflag=/c
+set shellquote=\"
+set shellxquote=
+set encoding=utf-8
+set fileencoding=utf-8
+set termencoding=utf-8
+set fileencodings=utf-8,gbk,gb2312,gb18030
+
+set nocompatible
+filetype plugin indent on
+syntax enable
+set number
+set relativenumber
+set cursorline
+set scrolloff=5
+set laststatus=2
+set showmode
+set cmdheight=2
+set mouse=a
+set clipboard=unnamedplus
+set tabstop=4
+set shiftwidth=4
+set expandtab
+set autoindent
+set smartindent
+set nowrap
+set incsearch
+set hlsearch
+set ignorecase
+set smartcase
+set undofile
+set undodir=$HOME/.vim/undo//
+set backupdir=$HOME/.vim/backup//
+set directory=$HOME/.vim/swap//
+silent! call mkdir($HOME/.vim/undo, 'p')
+silent! call mkdir($HOME/.vim/backup, 'p')
+silent! call mkdir($HOME/.vim/swap, 'p')
+
+" 自动下载 plug.vim（缺失则自动安装）
+if empty(glob('~/.vim/autoload/plug.vim'))
+  silent! call mkdir('~/.vim/autoload', 'p')
+  silent! exec '!powershell -Command "(New-Object System.Net.WebClient).DownloadFile(''https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim'', ''~/.vim/autoload/plug.vim'')"'
+  autocmd VimEnter * PlugInstall --sync | source $MYVIMRC
+endif
+source ~/.vim/autoload/plug.vim
+
+call plug#begin('~/.vim/plugged')
+" 核心工具
+Plug 'preservim/nerdtree'
+Plug 'tpope/vim-surround'
+Plug 'tpope/vim-repeat'
+Plug 'tpope/vim-commentary'
+Plug 'tpope/vim-fugitive'
+Plug 'junegunn/fzf.vim'
+Plug 'junegunn/fzf'
+Plug 'ctrlpvim/ctrlp.vim'
+Plug 'vim-airline/vim-airline'
+Plug 'vim-airline/vim-airline-themes'
+Plug 'ryanoasis/vim-devicons'
+" 补全/语法
+Plug 'neoclide/coc.nvim', {'branch': 'release'}
+Plug 'honza/vim-snippets'
+Plug 'SirVer/ultisnips'
+Plug 'sheerun/vim-polyglot'
+" 编辑增强
+Plug 'easymotion/vim-easymotion'
+Plug 'mg979/vim-visual-multi'
+Plug 'windwp/nvim-autopairs'
+" 主题
+Plug 'morhetz/gruvbox'
+Plug 'joshdick/onedark.vim'
+call plug#end()
+
+" 手动注册命令（避免报错）
+command! -nargs=0 PlugInstall call plug#install()
+command! -nargs=0 PlugStatus  call plug#status()
+command! -nargs=0 PlugUpdate  call plug#update()
+command! -nargs=0 PlugClean   call plug#clean()
+
+" 插件配置
+map <C-n> :NERDTreeToggle<CR>
+autocmd BufEnter * if winnr('$') == 1 && exists('b:NERDTree') && b:NERDTree.isTabTree() | q | endif
+let g:NERDTreeShowHidden = 1
+let g:NERDTreeDevIconsEnable = 1
+
+let g:coc_global_extensions = [
+  \ 'coc-python',
+  \ 'coc-clangd',
+  \ 'coc-vimlsp',
+  \ 'coc-json',
+  \ 'coc-yaml',
+  \ 'coc-snippets',
+  \ 'coc-prettier'
+\]
+inoremap <silent><expr> <TAB> pumvisible() ? "\<C-n>" : "\<TAB>"
+inoremap <silent><expr> <S-TAB> pumvisible() ? "\<C-p>" : "\<S-TAB>"
+let g:coc_disable_startup_warning = 1
+
+let g:airline_theme = 'onedark'
+let g:airline_powerline_fonts = 1
+let g:airline#extensions#tabline#enabled = 1
+let g:airline#extensions#branch#enabled = 1
+
+let g:autopairs_enabled = 1
+let g:autopairs_map_cr = 1
+
+colorscheme onedark
+set background=dark
+
+let g:webdevicons_enable = 1
+let g:webdevicons_enable_nerdtree = 1
+
+" 快捷键
+nnoremap <C-s> :w<CR>
+nnoremap <C-q> :q<CR>
+nnoremap <C-w> :wq<CR>
+nnoremap <C-h> <C-w>h
+nnoremap <C-j> <C-w>j
+nnoremap <C-k> <C-w>k
+nnoremap <C-l> <C-w>l
+nnoremap <C-v> :vsplit<CR>
+nnoremap <C-x> :split<CR>
+map <Leader>w <Plug>(easymotion-bd-w)
+nmap <Leader>f <Plug>(easymotion-overwin-f)
+
+" 兼容优化
+silent! lua << EOF
+EOF
+let g:loaded_terminal_plugin = 1
+set backspace=indent,eol,start
+set wildmenu
+set wildmode=list:longest
